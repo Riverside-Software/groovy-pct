@@ -28,7 +28,7 @@ pipeline {
           withEnv(["JAVA_HOME=${jdk}"]) {
             withSecrets() {
               configFileProvider([configFile(fileId: 'MvnSettingsRSSW', variable: 'MAVEN_SETTINGS')]) {
-                sh "${mvn}/bin/mvn -s ${MAVEN_SETTINGS} -P release clean package verify deploy -Dgit.commit=\$(git rev-parse --short HEAD)"
+                sh "${mvn}/bin/mvn -s ${MAVEN_SETTINGS} -Daether.syncContext.named.factory=rwlock-local -P release clean package verify deploy -Dgit.commit=\$(git rev-parse --short HEAD)"
                 mail body: "https://central.sonatype.com/publishing/deployments", to: "g.querret@riverside-software.fr", subject: "groovy-pct - Publish artifact on Central"
               }
             }
