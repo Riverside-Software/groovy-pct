@@ -11,6 +11,22 @@ pipeline {
   }
 
   stages {
+    stage ('🔍 SonarQube analysis') {
+      agent { label 'Linux-Office03' }
+      steps {
+        checkout([$class: 'GitSCM', branches: scm.branches, extensions: scm.extensions + [[$class: 'CleanCheckout']], userRemoteConfigs: scm.userRemoteConfigs])
+        script {
+          def jdk = tool name: 'JDK17', type: 'jdk'
+          def mvn = tool name: 'Maven 3', type: 'maven'
+          withEnv(["JAVA_HOME=${jdk}"]) {
+            withSonarQubeEnv(credentialsId: 'SQToken', installationName: 'RSSW') {
+              sh "${mvn}/bin/mvn -Dsonar.branch.name=${env.BRANCH_NAME} sonar:sonar"
+            }
+          }
+        }
+      }
+    }
+
     stage('Maven Central') {
       agent { label 'Linux-Office03' }
       environment {
@@ -20,7 +36,6 @@ pipeline {
         SONATYPE_PASSWORD = 'op://Jenkins/Sonatype/password'
       }
       steps {
-        checkout([$class: 'GitSCM', branches: scm.branches, extensions: scm.extensions + [[$class: 'CleanCheckout']], userRemoteConfigs: scm.userRemoteConfigs])
         script {
           def jdk = tool name: 'JDK17', type: 'jdk'
           def mvn = tool name: 'Maven 3', type: 'maven'
