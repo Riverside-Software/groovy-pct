@@ -87,7 +87,7 @@
     <dependency>
       <groupId>eu.rssw.pct</groupId>
       <artifactId>pct</artifactId>
-      <version>230</version>
+      <version>232</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
